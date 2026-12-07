@@ -8,3 +8,4 @@ src-tauri/icons/icon.icns
 *.tsbuildinfo
 .DS_Store
 /runtime-*.png
+/THIRD_PARTY_NOTICES.md
