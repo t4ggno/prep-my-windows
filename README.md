@@ -67,3 +67,7 @@ On the **Settings** page, choose the start and end of Windows Update active hour
 Closing the window hides Prep My Windows in the system tray; enforcement continues in the background. Select the tray icon to reopen it, or right-click it for **Open**, **Enforce now**, and **Quit**.
 
 **Start with Windows** is enabled by default. To prevent the app from starting at your next sign-in, turn that setting off and select **Save settings**. To stop enforcement for the current session, choose **Quit** from the tray menu; to stop it permanently, select **Disable**.
+
+## Licence
+
+Prep My Windows is licensed under the [Fair Core License, Version 1.0, ALv2 Future License](LICENSE.md). Each release becomes available under the Apache License 2.0 two years after it is published. Paid features need a plan from PurePortal.

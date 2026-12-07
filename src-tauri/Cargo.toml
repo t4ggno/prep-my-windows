@@ -4,6 +4,8 @@ version = "1.6.0"
 description = "Enforce a personal Windows 11 policy"
 authors = ["Machdoch"]
 edition = "2024"
+license-file = "../LICENSE.md"
+publish = false
 
 [lib]
 name = "prep_my_windows_lib"
