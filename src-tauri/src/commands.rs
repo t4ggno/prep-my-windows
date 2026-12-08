@@ -131,7 +131,7 @@ fn update_with_startup_task(
     Err(error)
 }
 
-async fn replace_profile(
+pub(crate) async fn replace_profile(
     app: tauri::AppHandle,
     state: AppState,
     mut config: AppConfig,

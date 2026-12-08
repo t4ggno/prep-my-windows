@@ -2,13 +2,20 @@ mod app_update;
 mod catalog;
 mod change_history;
 mod commands;
+mod deploy;
 mod engine;
 mod events;
 mod models;
+mod plan;
 mod process_enforcement;
+mod profiles;
 mod snapshot;
 mod state;
+#[cfg(test)]
+mod test_licence;
 mod windows;
+
+use std::sync::Arc;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -17,6 +24,7 @@ use tauri::{Manager, WindowEvent};
 use state::AppState;
 
 const BACKGROUND_ARGUMENT: &str = "--background";
+const DEPLOY_FAILURE_EXIT_CODE: i32 = 2;
 
 fn show_main_window(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -77,8 +85,22 @@ fn initialize(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     let config_directory = app.path().app_config_dir().map_err(std::io::Error::other)?;
     let state = AppState::load(&config_directory).map_err(std::io::Error::other)?;
+    let licence: plan::Licence =
+        Arc::new(plan::licence_client(&config_directory).map_err(std::io::Error::other)?);
+    let arguments: Vec<String> = std::env::args().collect();
+    let deployment = match deploy::prepare(&arguments, &licence) {
+        Some(Ok(profile)) => Some(profile),
+        Some(Err(error)) => {
+            eprintln!("{error}");
+            std::process::exit(DEPLOY_FAILURE_EXIT_CODE);
+        }
+        None => None,
+    };
     app.manage(system);
     app.manage(state.clone());
+    app.manage(Arc::clone(&licence));
+    app.manage(profiles::ProfileLibrary::new(&config_directory));
+    plan::start_refreshing(licence);
     build_tray(app)?;
 
     if let Some(window) = app.get_webview_window("main") {
@@ -91,10 +113,17 @@ fn initialize(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
-    if !std::env::args().any(|argument| argument == BACKGROUND_ARGUMENT) {
+    if deployment.is_none()
+        && !arguments
+            .iter()
+            .any(|argument| argument == BACKGROUND_ARGUMENT)
+    {
         show_main_window(app.handle());
     }
-    engine::start(app.handle().clone(), state).map_err(std::io::Error::other)?;
+    engine::start(app.handle().clone(), state.clone()).map_err(std::io::Error::other)?;
+    if let Some(profile) = deployment {
+        deploy::apply(app.handle().clone(), state, profile);
+    }
     Ok(())
 }
 
@@ -113,8 +142,14 @@ fn report_startup_error(error: &dyn std::fmt::Display) {
 pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
-            if !args.iter().any(|argument| argument == BACKGROUND_ARGUMENT) {
-                show_main_window(app);
+            let state = app.state::<AppState>().inner().clone();
+            match deploy::prepare(&args, &app.state::<plan::Licence>()) {
+                Some(Ok(profile)) => deploy::apply(app.clone(), state, profile),
+                Some(Err(error)) => state.report_problem(error),
+                None if !args.iter().any(|argument| argument == BACKGROUND_ARGUMENT) => {
+                    show_main_window(app)
+                }
+                None => {}
             }
         }))
         .plugin(tauri_plugin_dialog::init())
@@ -144,6 +179,16 @@ pub fn run() {
             commands::export_profile,
             commands::import_profile,
             commands::clear_activity,
+            plan::plan_state,
+            plan::plan_refresh,
+            plan::plan_upgrade,
+            plan::plan_restore,
+            plan::plan_open,
+            profiles::list_profiles,
+            profiles::save_profile,
+            profiles::switch_profile,
+            profiles::delete_profile,
+            deploy::export_deploy_profile,
             app_update::app_update_available,
             app_update::prepare_app_update,
             app_update::finish_app_update,
