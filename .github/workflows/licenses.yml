@@ -20,6 +20,11 @@ jobs:
           repository: pureportal/pureportal-kit
           token: ${{ secrets.PUREPORTAL_KIT_TOKEN }}
           path: pureportal-kit
+      - name: Check payment providers
+        run: sh scripts/check-payment-providers.sh
+        working-directory: app
+      - name: Access PurePortal kit
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - uses: actions/setup-node@v5
         with:
           node-version: 24

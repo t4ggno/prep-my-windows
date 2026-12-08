@@ -107,6 +107,10 @@ jobs:
         if: steps.version.outputs.should_release == 'true'
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Access PurePortal kit
+        if: steps.version.outputs.should_release == 'true'
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
+
       - name: Install dependencies
         if: steps.version.outputs.should_release == 'true'
         run: npm ci
