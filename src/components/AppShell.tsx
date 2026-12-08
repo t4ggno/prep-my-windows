@@ -1,6 +1,7 @@
 import {
   Activity,
   AppWindow,
+  BadgeCheck,
   Ban,
   Boxes,
   Gauge,
@@ -34,6 +35,7 @@ const navigation: Array<{
   { id: "processes", label: "Process rules", icon: Ban },
   { id: "network", label: "Network", icon: AppWindow },
   { id: "activity", label: "Activity", icon: Activity },
+  { id: "plan", label: "Plan", icon: BadgeCheck },
   { id: "settings", label: "Settings", icon: Settings2 },
 ];
 

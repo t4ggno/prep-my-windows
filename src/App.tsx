@@ -20,7 +20,10 @@ import { PolicyView } from "@/views/policy/PolicyView";
 import { ProcessesView } from "@/views/ProcessesView";
 import { SettingsView } from "@/views/SettingsView";
 import { SoftwareView } from "@/views/software/SoftwareView";
+import { PlanView } from "@/views/PlanView";
+import { ProfileLibrary } from "@/views/ProfileLibrary";
 import { hourLabel } from "@/lib/activeHours";
+import { planApi, usePlan } from "@/plan";
 import type {
   ActiveHours,
   AutostartEntry,
@@ -95,6 +98,7 @@ export default function App() {
   const { snapshot, setSnapshot, loading, error, setError, pending, loadSnapshot, mutate } =
     useAppData();
   const updater = useDesktopUpdate();
+  const { plan, has, setPlan } = usePlan();
   const [section, setSection] = useState<Section>("overview");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
   const [confirmation, setConfirmation] = useState<ConfirmRequest | null>(null);
@@ -255,6 +259,14 @@ export default function App() {
     if (typeof path === "string") void mutate("profile", () => api.importProfile(path));
   }
 
+  async function exportDeployProfile() {
+    const path = await save({
+      defaultPath: "prep-my-windows-deploy.json",
+      filters: PROFILE_FILTERS,
+    });
+    if (path) void mutate("profile", () => planApi.exportDeployProfile(path));
+  }
+
   function resetProfile() {
     setConfirmation({
       title: "Reset profile?",
@@ -413,9 +425,21 @@ export default function App() {
           onExport={exportProfile}
           onImport={importProfile}
           onReset={resetProfile}
+          onExportDeploy={exportDeployProfile}
+          deployUnlocked={has("deploy.silent")}
+          onUpgrade={() => setSection("plan")}
+          profiles={
+            <ProfileLibrary
+              unlocked={has("profiles.multiple")}
+              pending={pending}
+              mutate={mutate}
+              onUpgrade={() => setSection("plan")}
+            />
+          }
           updater={updater}
         />
       )}
+      {section === "plan" && <PlanView plan={plan} onChange={setPlan} />}
       <ConfirmDialog request={confirmation} onClose={() => setConfirmation(null)} />
       <UpdateDialog updater={updater} />
     </AppShell>

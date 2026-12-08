@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import { Download, LoaderCircle, RefreshCw, RotateCcw, Upload } from "lucide-react";
+import { Download, LoaderCircle, RefreshCw, RotateCcw, Send, Upload } from "lucide-react";
 import { ActiveHoursPicker } from "@/components/ActiveHoursPicker";
 import { ViewHeader } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,10 @@ export function SettingsView({
   onExport,
   onImport,
   onReset,
+  onExportDeploy,
+  deployUnlocked,
+  onUpgrade,
+  profiles,
   updater,
 }: {
   settings: AppSettings;
@@ -33,6 +37,10 @@ export function SettingsView({
   onExport: () => void;
   onImport: () => void;
   onReset: () => void;
+  onExportDeploy: () => void;
+  deployUnlocked: boolean;
+  onUpgrade: () => void;
+  profiles: React.ReactNode;
   updater: DesktopUpdate;
 }) {
   const saved = savedSettings(settings);
@@ -118,7 +126,19 @@ export function SettingsView({
             Reset profile
           </Button>
         </div>
+        <div className="settings-row">
+          <span>Silent deploy</span>
+          {deployUnlocked ? (
+            <Button variant="secondary" onClick={onExportDeploy} disabled={profileBusy}>
+              <Send className="size-4" /> Export for deploy
+            </Button>
+          ) : (
+            <Button onClick={onUpgrade}>Upgrade</Button>
+          )}
+        </div>
       </section>
+
+      {profiles}
 
       {updater.supported && (
         <section className="settings-card">

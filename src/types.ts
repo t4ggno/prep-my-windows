@@ -7,6 +7,7 @@ export type Section =
   | "processes"
   | "network"
   | "activity"
+  | "plan"
   | "settings";
 
 export type CatalogSection =
