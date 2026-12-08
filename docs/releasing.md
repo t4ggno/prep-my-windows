@@ -5,7 +5,7 @@ A push to `main` that changes the version in `src-tauri/tauri.conf.json` publish
 The workflow:
 
 1. Creates a draft release with generated notes, or reuses an existing draft.
-2. Builds the NSIS installer and copies it to `prep-my-windows-windows-x64-setup.exe`.
+2. Generates `THIRD_PARTY_NOTICES.md` with the PurePortal kit, builds the NSIS installer with `src-tauri/tauri.release.conf.json`, which bundles the notices, and copies it to `prep-my-windows-windows-x64-setup.exe`.
 3. Signs the installer with `tauri signer sign --app-version`, which binds the signature to the version and file name, and verifies the signature against the public key in `src-tauri/tauri.conf.json`.
 4. Uploads the installer and its signature, then generates and uploads `latest.json`.
 5. Checks that the release contains exactly these three files, then publishes it as the latest release.

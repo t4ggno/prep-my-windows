@@ -115,9 +115,21 @@ jobs:
         if: steps.version.outputs.should_release == 'true'
         run: npm ci
 
+      - name: Install cargo-about
+        if: steps.version.outputs.should_release == 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+
+      - name: Generate third-party notices
+        if: steps.version.outputs.should_release == 'true'
+        run: |
+          git clone --depth 1 https://github.com/pureportal/pureportal-kit ../pureportal-kit
+          npm run licenses:notices
+
       - name: Build Windows installer
         if: steps.version.outputs.should_release == 'true'
-        run: npm run tauri -- build
+        run: npm run tauri -- build --config src-tauri/tauri.release.conf.json
 
       - name: Sign update package
         if: steps.version.outputs.should_release == 'true'
