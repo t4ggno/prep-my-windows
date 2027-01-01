@@ -107,7 +107,10 @@ export function AppShell({
       <main className="main-panel">
         <div className="topbar">
           <UpdateStatus updater={updater} />
-          <div className="text-xs text-zinc-500" title={formatTimestamp(status.lastEnforcedAt)}>
+          <div
+            className="shrink-0 whitespace-nowrap text-xs text-zinc-500"
+            title={formatTimestamp(status.lastEnforcedAt)}
+          >
             Last enforced {formatRelative(status.lastEnforcedAt, now)}
           </div>
           {enforcementEnabled ? (
@@ -127,7 +130,7 @@ export function AppShell({
                 ) : (
                   <ShieldCheck className="size-4" />
                 )}
-                {running ? "Enforcing" : "Enforce now"}
+                Enforce now
               </Button>
             </>
           ) : (

@@ -96,8 +96,7 @@ export function SettingsView({
           />
         </label>
         <div className="settings-actions">
-          <Button onClick={save} disabled={!dirty || saving}>
-            {saving && <LoaderCircle className="size-4 animate-spin" />}
+          <Button onClick={save} disabled={!dirty} busy={saving}>
             Save settings
           </Button>
           {dirty && (

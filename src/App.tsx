@@ -23,7 +23,7 @@ import { SoftwareView } from "@/views/software/SoftwareView";
 import { PlanView } from "@/views/PlanView";
 import { ProfileLibrary } from "@/views/ProfileLibrary";
 import { hourLabel } from "@/lib/activeHours";
-import { planApi, usePlan } from "@/plan";
+import { planApi, usePlan, useSavedProfiles } from "@/plan";
 import type {
   ActiveHours,
   AutostartEntry,
@@ -99,6 +99,7 @@ export default function App() {
     useAppData();
   const updater = useDesktopUpdate();
   const { plan, has, setPlan } = usePlan();
+  const savedProfiles = useSavedProfiles();
   const [section, setSection] = useState<Section>("overview");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
   const [confirmation, setConfirmation] = useState<ConfirmRequest | null>(null);
@@ -430,6 +431,7 @@ export default function App() {
           onUpgrade={() => setSection("plan")}
           profiles={
             <ProfileLibrary
+              library={savedProfiles}
               unlocked={has("profiles.multiple")}
               pending={pending}
               mutate={mutate}

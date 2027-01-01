@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { LoaderCircle } from "lucide-react";
 import { ViewHeader } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/utils";
@@ -69,16 +68,13 @@ export function PlanView({
               Manage plan
             </Button>
           )}
-          <Button variant="secondary" onClick={() => void run(planApi.restore)} disabled={busy}>
-            {busy && <LoaderCircle className="size-4 animate-spin" />}
+          <Button variant="secondary" onClick={() => void run(planApi.restore)} busy={busy}>
             Restore purchase
           </Button>
         </div>
-        {error && (
-          <div className="text-sm text-red-400" role="alert">
-            {error}
-          </div>
-        )}
+        <div className="min-h-10 text-sm text-red-400" role="alert">
+          {error}
+        </div>
       </section>
       <nav className="button-row" aria-label="Legal">
         {legalLinks.map(([link, label]) => (

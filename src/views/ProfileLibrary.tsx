@@ -1,53 +1,41 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Mutate } from "@/hooks/useAppData";
-import { planApi, type SavedProfile } from "@/plan";
+import { planApi, type SavedProfiles } from "@/plan";
 
 export function ProfileLibrary({
+  library,
   unlocked,
   pending,
   mutate,
   onUpgrade,
 }: {
+  library: SavedProfiles;
   unlocked: boolean;
   pending: ReadonlySet<string>;
   mutate: Mutate;
   onUpgrade: () => void;
 }) {
-  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [name, setName] = useState("");
   const busy = pending.has("profile");
-
-  const reload = useCallback(
-    () =>
-      planApi
-        .listProfiles()
-        .then(setProfiles)
-        .catch((failure: unknown) => console.error("Could not list profiles", failure)),
-    [],
-  );
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
 
   async function save() {
     if (await mutate("profile", () => planApi.saveProfile(name))) {
       setName("");
-      await reload();
+      await library.reload();
     }
   }
 
   async function remove(id: string) {
-    if (await mutate("profile", () => planApi.deleteProfile(id))) await reload();
+    if (await mutate("profile", () => planApi.deleteProfile(id))) await library.reload();
   }
 
   return (
     <section className="settings-card">
       <div className="section-label">Saved profiles</div>
-      {profiles.map((profile) => (
+      {library.profiles.map((profile) => (
         <div className="settings-row" key={profile.id}>
           <span>{profile.name}</span>
           <div className="flex items-center gap-2">

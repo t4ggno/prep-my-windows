@@ -27,7 +27,7 @@ export function UpdateStatus({ updater }: { updater: DesktopUpdate }) {
         ) : updater.phase !== "installed" ? (
           <LoaderCircle className="size-3.5 shrink-0 animate-spin" />
         ) : null}
-        <span className="truncate" role="status">
+        <span className="w-36 min-w-0 truncate text-left tabular-nums" role="status">
           {label}
         </span>
       </button>

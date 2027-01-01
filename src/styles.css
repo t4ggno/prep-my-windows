@@ -207,6 +207,7 @@
   .content-scroll {
     min-height: 0;
     overflow: auto;
+    scrollbar-gutter: stable;
     padding: 25px 28px 46px;
   }
 
@@ -508,6 +509,7 @@
   }
 
   .pill-count {
+    min-width: 2ch;
     color: #52525b;
     font-size: 10px;
     font-variant-numeric: tabular-nums;
@@ -1141,10 +1143,13 @@
   }
 
   .banner {
+    position: fixed;
+    right: 28px;
+    bottom: 20px;
+    z-index: 30;
     display: flex;
-    max-width: 1480px;
+    width: min(560px, calc(100vw - 280px));
     min-height: 40px;
-    margin: 0 auto 14px;
     align-items: flex-start;
     gap: 9px;
     border: 1px solid;
@@ -1155,9 +1160,10 @@
   }
 
   .banner.error {
-    border-color: rgba(248, 113, 113, 0.18);
+    border-color: rgba(248, 113, 113, 0.28);
     color: #fca5a5;
-    background: rgba(248, 113, 113, 0.065);
+    background: #1f1315;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   }
 
   .banner-text {

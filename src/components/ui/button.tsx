@@ -1,3 +1,4 @@
+import { LoaderCircle } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,26 @@ export function Button({
   className,
   variant,
   size,
+  busy = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants>) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+}: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { busy?: boolean }) {
+  return (
+    <button
+      className={cn(buttonVariants({ variant, size }), busy && "relative", className)}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      {...props}
+    >
+      {busy ? (
+        <>
+          <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
+          <LoaderCircle className="absolute inset-0 m-auto size-4 animate-spin" />
+        </>
+      ) : (
+        children
+      )}
+    </button>
+  );
 }

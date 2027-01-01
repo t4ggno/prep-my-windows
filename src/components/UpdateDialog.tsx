@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ArrowUpRight, Download, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Check, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/input";
@@ -42,69 +42,78 @@ export function UpdateDialog({ updater }: { updater: DesktopUpdate }) {
               <Download className="size-5" />
             </div>
             <DialogTitle>{titles[updater.phase] ?? "Prep My Windows update"}</DialogTitle>
-            {updater.release && (
-              <DialogDescription id="update-description">
-                {`${updater.release.currentVersion} → ${updater.release.version}`}
-              </DialogDescription>
+            <DialogDescription id="update-description" className="min-h-5">
+              {updater.release &&
+                `${updater.release.currentVersion} → ${updater.release.version}`}
+            </DialogDescription>
+          </div>
+
+          <div className="grid min-h-26 content-start gap-5">
+            {(updater.phase === "checking" || updater.phase === "current") && (
+              <div className="grid min-h-26 place-items-center">
+                {updater.phase === "checking" ? (
+                  <LoaderCircle className="size-6 animate-spin text-zinc-500" />
+                ) : (
+                  <Check className="size-6 text-emerald-400" />
+                )}
+              </div>
+            )}
+
+            {available && (
+              <>
+                <button
+                  className="flex w-fit items-center gap-1 text-sm text-sky-300 hover:text-sky-200"
+                  onClick={() => {
+                    void openUrl(releaseNotesUrl(updater.release!.version)).catch(
+                      (failure: unknown) => console.error("Could not open release notes", failure),
+                    );
+                  }}
+                >
+                  Release notes <ArrowUpRight className="size-4" />
+                </button>
+                <label className="grid gap-2 text-sm text-zinc-300">
+                  Remind me
+                  <Select
+                    value={reminder}
+                    onChange={(event) => setReminder(event.target.value as UpdateReminder)}
+                  >
+                    <option value="hour">In 1 hour</option>
+                    <option value="day">Tomorrow</option>
+                    <option value="week">In 1 week</option>
+                    <option value="release">Until the next release</option>
+                  </Select>
+                </label>
+              </>
+            )}
+
+            {downloading && (
+              <div className="grid gap-2" role="status">
+                <div className="flex justify-between text-sm text-zinc-300">
+                  <span>{updater.canceling ? "Canceling…" : "Downloading"}</span>
+                  {percent !== null && <span className="tabular-nums">{percent}%</span>}
+                </div>
+                <progress
+                  aria-label="Update download"
+                  className="h-2 w-full accent-sky-500"
+                  max={updater.progress.total ?? 1}
+                  value={updater.progress.total ? updater.progress.downloaded : undefined}
+                />
+              </div>
+            )}
+
+            {updater.phase === "installing" && (
+              <p className="flex items-center gap-2 text-sm text-zinc-300" role="status">
+                <LoaderCircle className="size-4 animate-spin" />
+                Installing…
+              </p>
             )}
           </div>
 
-          {available && (
-            <button
-              className="flex w-fit items-center gap-1 text-sm text-sky-300 hover:text-sky-200"
-              onClick={() => {
-                void openUrl(releaseNotesUrl(updater.release!.version)).catch((failure: unknown) =>
-                  console.error("Could not open release notes", failure),
-                );
-              }}
-            >
-              Release notes <ArrowUpRight className="size-4" />
-            </button>
-          )}
+          <p className="-my-3 h-15 overflow-auto text-sm text-red-300" role="alert">
+            {updater.error}
+          </p>
 
-          {downloading && (
-            <div className="grid gap-2" role="status">
-              <div className="flex justify-between text-sm text-zinc-300">
-                <span>{updater.canceling ? "Canceling…" : "Downloading"}</span>
-                {percent !== null && <span>{percent}%</span>}
-              </div>
-              <progress
-                aria-label="Update download"
-                className="h-2 w-full accent-sky-500"
-                max={updater.progress.total ?? 1}
-                value={updater.progress.total ? updater.progress.downloaded : undefined}
-              />
-            </div>
-          )}
-          {updater.phase === "installing" && (
-            <p className="flex items-center gap-2 text-sm text-zinc-300" role="status">
-              <LoaderCircle className="size-4 animate-spin" />
-              Installing…
-            </p>
-          )}
-
-          {updater.error && (
-            <p className="text-sm text-red-300" role="alert">
-              {updater.error}
-            </p>
-          )}
-
-          {available && (
-            <label className="grid gap-2 text-sm text-zinc-300">
-              Remind me
-              <Select
-                value={reminder}
-                onChange={(event) => setReminder(event.target.value as UpdateReminder)}
-              >
-                <option value="hour">In 1 hour</option>
-                <option value="day">Tomorrow</option>
-                <option value="week">In 1 week</option>
-                <option value="release">Until the next release</option>
-              </Select>
-            </label>
-          )}
-
-          <div className="flex justify-end gap-2">
+          <div className="flex min-h-9 justify-end gap-2">
             {downloading ? (
               <>
                 <Button

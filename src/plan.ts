@@ -49,6 +49,24 @@ export function offerPrice(offer: Offer): string {
   return offer.interval ? `${amount} / ${offer.interval}` : amount;
 }
 
+export function useSavedProfiles() {
+  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
+  const reload = useCallback(
+    () =>
+      planApi
+        .listProfiles()
+        .then(setProfiles)
+        .catch((failure: unknown) => console.error("Could not list profiles", failure)),
+    [],
+  );
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  return { profiles, reload };
+}
+
+export type SavedProfiles = ReturnType<typeof useSavedProfiles>;
+
 export function usePlan() {
   const [plan, setPlan] = useState<PlanState | null>(null);
   useEffect(() => {
